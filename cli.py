@@ -27,6 +27,7 @@ COMMANDS = [
     ("send", "--dry-run --max N", "preview, or send today's batch", "outreach"),
     ("pipeline", "--max N", "enrich then send, one shot", "outreach"),
     ("monitor", "", "check inbox: classify + auto-book", "outreach"),
+    ("simulate-reply", "--from --kind", "mock a reply end-to-end (sandbox)", "outreach"),
     ("stats", "", "funnel dashboard", "look"),
     ("dashboard", "", "alias for stats", "look"),
     ("run", "", "start the scheduler daemon", "system"),
@@ -114,6 +115,21 @@ def cmd_monitor(a):
     ui.ok("inbox check complete")
 
 
+def cmd_simulate_reply(a):
+    import simulator
+    if not a.from_ or a.kind not in simulator.ACTIONS:
+        ui.err("usage: [accent]simulate-reply --from a@b.com "
+               "--kind positive|negative|unsubscribe|question[/]")
+        return
+    ui.header("simulate-reply", "sandbox · nothing sent · real DB untouched")
+    with ui.spinner("running the reply through the real routing path…"):
+        r = simulator.simulate_reply(a.from_, a.kind, a.body or "")
+    ui.info(f"from [accent]{r['addr']}[/] · classified [bold]{r['kind']}[/] → {r['action']}")
+    if r["email"]:
+        ui.email_card(r["email"]["to"], r["email"]["subject"], r["email"]["body"])
+    ui.ok(f"sandbox lead status would become: [brand]{r['final_status'] or '—'}[/]")
+
+
 def cmd_stats(a):
     db.init_db()
     ui.header("dashboard", "pipeline funnel")
@@ -150,6 +166,9 @@ def build_parser():
     ss.add_argument("--dry-run", action="store_true")
     ss.add_argument("--max", type=int, default=None)
     spi = sub.add_parser("pipeline"); spi.add_argument("--max", type=int, default=None)
+    sim = sub.add_parser("simulate-reply")
+    sim.add_argument("--from", dest="from_"); sim.add_argument("--kind")
+    sim.add_argument("--body", default="")
     sub.add_parser("monitor"); sub.add_parser("stats"); sub.add_parser("dashboard")
     sub.add_parser("run"); sub.add_parser("auth"); sub.add_parser("help")
     return p
@@ -158,6 +177,7 @@ def build_parser():
 HANDLERS = {
     "init": cmd_init, "scrape": cmd_scrape, "enrich": cmd_enrich, "send": cmd_send,
     "pipeline": cmd_pipeline, "monitor": cmd_monitor, "stats": cmd_stats,
+    "simulate-reply": cmd_simulate_reply,
     "dashboard": cmd_stats, "run": cmd_run, "auth": cmd_auth, "help": cmd_help,
 }
 

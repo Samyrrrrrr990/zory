@@ -58,6 +58,7 @@ python cli.py send                               # send today's batch (warmup-ca
 python cli.py send --max 10                      # send at most 10 this run
 python cli.py pipeline                           # enrich then send, one shot
 python cli.py monitor                            # check inbox once, classify, auto-book
+python cli.py simulate-reply --from x@biz.com --kind positive   # mock a reply (sandbox, sends nothing)
 python cli.py stats                              # funnel snapshot (sends/replies/bookings)
 python cli.py run                                # start the scheduler daemon
 python cli.py auth                               # one-time Gmail OAuth
@@ -84,6 +85,25 @@ python scraper.py                # scrape a small sample
 python personalizer.py           # reply classification smoke test
 python sender.py                 # show warmup caps
 python monitor.py                # one inbox pass
+```
+
+## Automated tests
+Offline test suite — no network, no real sends, no inbox access, never touches
+`leads.db`:
+```
+./venv/bin/pip install -r requirements-dev.txt
+./venv/bin/python -m pytest tests/ -v
+```
+`tests/test_followup_engine.py` and `tests/test_reply_loop.py` are
+**characterization tests** that lock in the existing engines' behavior — a
+failure means a real regression, not a stale test.
+
+## Simulate a reply (no sending)
+Run a mock inbound reply through the real classify → route → book path against a
+**sandbox copy** of the DB. Sends nothing, mutates no real data:
+```
+python cli.py simulate-reply --from owner@business.com --kind positive
+python cli.py simulate-reply --from owner@business.com --kind question
 ```
 
 ## Warmup note

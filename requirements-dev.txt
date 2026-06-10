@@ -1,0 +1,2 @@
+# Dev-only dependencies. Install: ./venv/bin/pip install -r requirements-dev.txt
+pytest>=7,<9
