@@ -3,11 +3,11 @@ Each function opens and closes its own connection (no global mutable state)."""
 import sqlite3
 import datetime
 from contextlib import closing
-from config import DB_PATH
+import config
 
 
 def _conn():
-    c = sqlite3.connect(DB_PATH, timeout=30)
+    c = sqlite3.connect(config.DB_PATH, timeout=30)
     c.row_factory = sqlite3.Row
     return c
 
@@ -297,4 +297,4 @@ def recycle_dead_leads():
 
 if __name__ == "__main__":
     init_db()
-    print("[database] tables ready at", DB_PATH)
+    print("[database] tables ready at", config.DB_PATH)
