@@ -1,0 +1,19 @@
+# --- secrets / credentials (never commit) ---
+.env
+token.json
+credentials.json
+
+# --- runtime data (real business + personal data; never commit) ---
+leads.db
+leads.db-*
+*.sandbox.db
+leads_manual_review.txt
+*.log
+
+# --- environments / caches ---
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.playwright/

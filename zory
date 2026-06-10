@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Zory leadgen launcher. Runs the CLI through the project's own venv so it works
+# no matter which directory you're in. Usage:  zory   (interactive shell)
+#                                              zory stats   (one-shot command)
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$DIR/venv/bin/python" "$DIR/cli.py" "$@"
