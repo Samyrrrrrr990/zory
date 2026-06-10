@@ -121,6 +121,23 @@ def mark_lead_status(lead_id, status):
         c.commit()
 
 
+def get_or_create_contacted_lead(email, sender_account):
+    """For the reply simulator: return the lead for this address, creating a
+    throwaway 'contacted' one if none exists. (Sandbox use only.)"""
+    e = (email or "").lower()
+    with closing(_conn()) as c:
+        row = c.execute("SELECT * FROM leads WHERE email=? LIMIT 1", (e,)).fetchone()
+        if row:
+            return row
+        c.execute(
+            "INSERT INTO leads(business_name,address,phone,website,email,niche,city,"
+            "has_website,priority,assigned_sender,status,created_at) "
+            "VALUES('Simulated Lead','-','-','',?,'contractors','Toronto',0,1,?,'contacted',?)",
+            (e, sender_account, _now()))
+        c.commit()
+        return c.execute("SELECT * FROM leads WHERE email=? LIMIT 1", (e,)).fetchone()
+
+
 # --- Selecting work --------------------------------------------------------
 
 # Emails already sent to (via ANY lead) — used to prevent duplicate outreach to
